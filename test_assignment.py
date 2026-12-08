@@ -1,7 +1,4 @@
-import ast
 import importlib
-import inspect
-import textwrap
 
 import pytest
 
@@ -13,191 +10,190 @@ def q():
     return importlib.reload(assignment)
 
 
-def calls_in(function):
-    tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
-    names = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name):
-                names.append(node.func.id)
-            if isinstance(node.func, ast.Attribute):
-                names.append("." + node.func.attr)
-    return names
+SAMPLE = [
+    [10, 1],
+    [20, 2],
+    [30, -1],
+    [5, 0],
+    [-1, 5],
+    [-1, -1],
+]
 
 
-def check_no_list_methods(function):
-    for name in calls_in(function):
-        if name in [".append", ".pop", ".insert", ".remove", ".extend", ".clear"]:
-            pytest.fail(
-                function.__name__ + "() uses " + name + "(). "
-                "Move HeadPointer / TailPointer and use Queue[...] instead."
-            )
+def build(q, nodes, first, empty):
+    q.LinkedList = []
+    for node in nodes:
+        q.LinkedList.append([node[0], node[1]])
+    q.FirstNode = first
+    q.FirstEmpty = empty
 
 
-def build(q, items, head, tail, number):
-    q.Queue = []
-    for item in items:
-        q.Queue.append(item)
-    while len(q.Queue) < 5:
-        q.Queue.append(-1)
-    q.HeadPointer = head
-    q.TailPointer = tail
-    q.NumberItems = number
+def build_sample(q):
+    build(q, SAMPLE, 3, 4)
 
 
-def state(q):
-    return [q.HeadPointer, q.TailPointer, q.NumberItems]
+def build_full(q):
+    nodes = []
+    for x in range(6):
+        nodes.append([(x + 1) * 10, x + 1])
+    nodes[5][1] = -1
+    build(q, nodes, 0, -1)
 
 
-def test1_initial_queue(q):
-    assert q.Queue == [-1, -1, -1, -1, -1]
-    assert q.HeadPointer == -1
-    assert q.TailPointer == -1
-    assert q.NumberItems == 0
+def walk(q, start):
+    indexes = []
+    current = start
+    steps = 0
+    while current != -1 and steps < 20:
+        indexes.append(current)
+        current = q.LinkedList[current][1]
+        steps = steps + 1
+    return indexes
+
+
+def data_in_list(q):
+    values = []
+    for index in walk(q, q.FirstNode):
+        values.append(q.LinkedList[index][0])
+    return values
+
+
+def test1_initial_list(q):
+    assert q.LinkedList == [
+        [-1, 1],
+        [-1, 2],
+        [-1, 3],
+        [-1, 4],
+        [-1, 5],
+        [-1, -1],
+    ]
+    assert q.FirstNode == -1
+    assert q.FirstEmpty == 0
+
+
+def test1_rows_are_separate(q):
+    q.LinkedList[0][0] = 55
+    assert q.LinkedList[1][0] == -1
+    assert q.LinkedList[5][0] == -1
 
 
 def test1_is_empty(q):
     assert q.IsEmpty() == True
-    build(q, [10, 20, 30], 0, 2, 3)
-    assert q.IsEmpty() == False
-    build(q, [60, 20, 30, 40, 50], 4, 0, 2)
+    build_sample(q)
     assert q.IsEmpty() == False
 
 
 def test1_is_full(q):
     assert q.IsFull() == False
-    build(q, [10, 20, 30, 40, 50], 0, 4, 5)
-    assert q.IsFull() == True
-    build(q, [60, 70, 30, 40, 50], 2, 1, 5)
-    assert q.IsFull() == True
-    build(q, [10, 20, 30, 40, 50], 2, 4, 3)
+    build_sample(q)
     assert q.IsFull() == False
+    build_full(q)
+    assert q.IsFull() == True
 
 
-def test2_enqueue(q):
-    assert q.Enqueue(10) == True
-    assert state(q) == [0, 0, 1]
-    assert q.Queue[0] == 10
-    assert q.Enqueue(20) == True
-    assert state(q) == [0, 1, 2]
-    assert q.Queue[1] == 20
+def test2_traverse(q):
+    build_sample(q)
+    assert q.Traverse() == [5, 10, 20, 30]
 
 
-def test2_enqueue_wraps(q):
-    build(q, [10, 20, 30, 40, 50], 2, 4, 3)
-    assert q.Enqueue(60) == True
-    assert state(q) == [2, 0, 4]
-    assert q.Queue == [60, 20, 30, 40, 50]
-    assert q.Enqueue(70) == True
-    assert state(q) == [2, 1, 5]
-    assert q.Queue == [60, 70, 30, 40, 50]
+def test2_traverse_small(q):
+    assert q.Traverse() == []
+    build(q, [[-1, 2], [7, -1], [-1, -1]], 1, 0)
+    assert q.Traverse() == [7]
+    build_full(q)
+    assert q.Traverse() == [10, 20, 30, 40, 50, 60]
 
 
-def test2_enqueue_when_full(q):
-    for x in [10, 20, 30, 40, 50]:
-        assert q.Enqueue(x) == True
-    assert q.Enqueue(99) == False
-    assert state(q) == [0, 4, 5]
-    assert q.Queue == [10, 20, 30, 40, 50]
-    build(q, [60, 70, 30, 40, 50], 2, 1, 5)
-    assert q.Enqueue(80) == False
-    assert state(q) == [2, 1, 5]
-    assert q.Queue == [60, 70, 30, 40, 50]
+def test2_traverse_keeps_list(q):
+    build_sample(q)
+    q.Traverse()
+    q.Traverse()
+    assert q.LinkedList == SAMPLE
+    assert q.FirstNode == 3
+    assert q.FirstEmpty == 4
+    assert q.Traverse() == [5, 10, 20, 30]
 
 
-def test2_uses_pointers(q):
-    check_no_list_methods(q.Enqueue)
-    for x in range(8):
-        q.Enqueue(x)
-    assert len(q.Queue) == 5
-    assert q.NumberItems == 5
-
-
-def test3_dequeue(q):
-    build(q, [10, 20, 30], 0, 2, 3)
-    assert q.Dequeue() == 10
-    assert state(q) == [1, 2, 2]
-    assert q.Dequeue() == 20
-    assert state(q) == [2, 2, 1]
-
-
-def test3_dequeue_wraps(q):
-    build(q, [60, 70, 30, 40, 50], 3, 1, 4)
-    assert q.Dequeue() == 40
-    assert state(q) == [4, 1, 3]
-    assert q.Dequeue() == 50
-    assert state(q) == [0, 1, 2]
-    assert q.Dequeue() == 60
-    assert state(q) == [1, 1, 1]
-
-
-def test3_dequeue_last_item_resets(q):
-    build(q, [10, 20, 30], 2, 2, 1)
-    assert q.Dequeue() == 30
-    assert state(q) == [-1, -1, 0]
-    build(q, [10, 20, 30, 40, 50], 4, 4, 1)
-    assert q.Dequeue() == 50
-    assert state(q) == [-1, -1, 0]
-
-
-def test3_dequeue_when_empty(q):
-    assert q.Dequeue() == -1
-    assert state(q) == [-1, -1, 0]
-    check_no_list_methods(q.Dequeue)
-    assert len(q.Queue) == 5
-
-
-def test4_peek(q):
-    assert q.Peek() == -1
-    build(q, [60, 70, 30, 40, 50], 3, 1, 4)
-    assert q.Peek() == 40
-    assert q.Peek() == 40
-    assert state(q) == [3, 1, 4]
-
-
-def test4_show_queue(q):
-    assert q.ShowQueue() == ""
-    build(q, [10, 20, 30], 0, 2, 3)
-    assert q.ShowQueue() == "10 20 30"
-    build(q, [10, 20, 30, 40, 50], 2, 3, 2)
-    assert q.ShowQueue() == "30 40"
-
-
-def test4_show_queue_wraps(q):
-    build(q, [60, 70, 30, 40, 50], 3, 1, 4)
-    assert q.ShowQueue() == "40 50 60 70"
-    assert state(q) == [3, 1, 4]
-    build(q, [60, 70, 30, 40, 50], 2, 1, 5)
-    assert q.ShowQueue() == "30 40 50 60 70"
-    assert q.ShowQueue() == "30 40 50 60 70"
-
-
-@pytest.mark.parametrize("songs, plays, expected", [
-    [["A", "B", "C"], 5, ["A", "B", "C", "A", "B"]],
-    [["A", "B", "C"], 2, ["A", "B"]],
-    [["Solo"], 3, ["Solo", "Solo", "Solo"]],
-    [[], 3, []],
-    [["A", "B"], 0, []],
+@pytest.mark.parametrize("data, expected", [
+    [5, 3],
+    [10, 0],
+    [20, 1],
+    [30, 2],
+    [99, -1],
+    [-1, -1],
 ])
-def test5_playlist(q, songs, plays, expected):
-    assert q.Playlist(songs, plays) == expected
+def test3_search(q, data, expected):
+    build_sample(q)
+    assert q.Search(data) == expected
 
 
-def test5_queue_full(q):
-    songs = ["A", "B", "C", "D", "E", "F", "G"]
-    assert q.Playlist(songs, 7) == ["A", "B", "C", "D", "E", "A", "B"]
-    assert q.Playlist(songs, 12) == ["A", "B", "C", "D", "E", "A", "B", "C", "D", "E", "A", "B"]
+def test3_search_empty(q):
+    assert q.Search(10) == -1
 
 
-def test5_starts_with_empty_queue(q):
-    q.Enqueue("X")
-    q.Enqueue("Y")
-    assert q.Playlist(["A", "B"], 3) == ["A", "B", "A"]
-    assert q.Playlist(["C"], 2) == ["C", "C"]
+def test3_count_nodes(q):
+    assert q.CountNodes() == 0
+    build_sample(q)
+    assert q.CountNodes() == 4
+    build_full(q)
+    assert q.CountNodes() == 6
 
 
-def test5_uses_the_queue(q):
-    names = calls_in(q.Playlist)
-    assert "Enqueue" in names, "Playlist() must call Enqueue()."
-    assert "Dequeue" in names, "Playlist() must call Dequeue()."
-    assert q.Playlist(["A", "B"], 4) == ["A", "B", "A", "B"]
+def test4_insert_front_empty(q):
+    assert q.InsertFront(10) == True
+    assert q.FirstNode == 0
+    assert q.FirstEmpty == 1
+    assert q.LinkedList[0] == [10, -1]
+    assert q.InsertFront(20) == True
+    assert q.FirstNode == 1
+    assert q.FirstEmpty == 2
+    assert q.LinkedList[1] == [20, 0]
+    assert data_in_list(q) == [20, 10]
+
+
+def test4_insert_front_sample(q):
+    build_sample(q)
+    assert q.InsertFront(1) == True
+    assert q.LinkedList[4] == [1, 3]
+    assert q.FirstNode == 4
+    assert q.FirstEmpty == 5
+    assert data_in_list(q) == [1, 5, 10, 20, 30]
+
+
+def test4_insert_front_when_full(q):
+    build_full(q)
+    assert q.InsertFront(5) == False
+    assert q.FirstNode == 0
+    assert data_in_list(q) == [10, 20, 30, 40, 50, 60]
+
+
+def test5_insert_end_empty(q):
+    assert q.InsertEnd(10) == True
+    assert q.FirstNode == 0
+    assert q.FirstEmpty == 1
+    assert q.LinkedList[0] == [10, -1]
+    assert q.InsertEnd(20) == True
+    assert q.LinkedList[0] == [10, 1]
+    assert q.LinkedList[1] == [20, -1]
+    assert data_in_list(q) == [10, 20]
+
+
+def test5_insert_end_sample(q):
+    build_sample(q)
+    assert q.InsertEnd(40) == True
+    assert q.LinkedList[4] == [40, -1]
+    assert q.LinkedList[2] == [30, 4]
+    assert q.FirstNode == 3
+    assert q.FirstEmpty == 5
+    assert data_in_list(q) == [5, 10, 20, 30, 40]
+
+
+def test5_insert_end_when_full(q):
+    build_full(q)
+    assert q.InsertEnd(70) == False
+    assert data_in_list(q) == [10, 20, 30, 40, 50, 60]
+    q2 = importlib.reload(assignment)
+    for x in [1, 2, 3, 4, 5, 6]:
+        assert q2.InsertEnd(x) == True
+    assert q2.InsertEnd(7) == False
+    assert data_in_list(q2) == [1, 2, 3, 4, 5, 6]
