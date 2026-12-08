@@ -1,12 +1,11 @@
 # You can remove 'pass' if you written code in the function
-# Do NOT use .append() or .pop() inside Enqueue() and Dequeue() - move the pointers yourself.
+# Each node is a list: [Data, Pointer]. A pointer of -1 means "points to nothing".
 
 # Exercise 1
-Queue = []
-HeadPointer = -1
-TailPointer = -1
-NumberItems = 0
-# Write code here to fill Queue with 5 elements, all -1
+LinkedList = []
+FirstNode = -1
+FirstEmpty = 0
+# Write code here to fill LinkedList with 6 nodes (see README)
 
 
 def IsEmpty():
@@ -20,30 +19,34 @@ def IsFull():
 
 
 # Exercise 2
-def Enqueue(Data):
+def Traverse():
     # Write your code here
     pass
 
 
 # Exercise 3
-def Dequeue():
+def Search(Data):
+    # Write your code here
+    pass
+
+
+def CountNodes():
     # Write your code here
     pass
 
 
 # Exercise 4
-def Peek():
-    # Write your code here
-    pass
-
-
-def ShowQueue():
+def InsertFront(Data):
     # Write your code here
     pass
 
 
 # Exercise 5
-def Playlist(Songs, Plays):
+def InsertEnd(Data):
     # Write your code here
     pass
 
+
+if __name__ == "__main__":
+    # You can try your code here. Code here does not affect the tests.
+    pass
