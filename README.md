@@ -1,42 +1,35 @@
-# Circular Queue
+# Linked List
 
-Read the Abstract Data Types lecture (Circular Queue section) before you start.
+Read the **Linked List guide (PDF)** before you start.
 https://drive.google.com/file/d/1jXGQdSvuUYjGXl-PUuHMUzKWEBGQoARL/view?usp=sharing
 
 **Rules for this assignment**
 
-- The queue is a global array called `Queue` with **5** elements.
-- `HeadPointer` is the index of the **front** item (the next one to leave).
-- `TailPointer` is the index of the **back** item (the last one that joined).
-- `NumberItems` is how many items are in the queue.
-- Empty queue → `HeadPointer = -1`, `TailPointer = -1`, `NumberItems = 0`.
-- Do **not** use `.append()` or `.pop()` inside `Enqueue()` and `Dequeue()`.
-  Move the pointers yourself and use `Queue[...]`.
+- The linked list is stored in a **2D array** called `LinkedList` with **6** nodes.
+  Each node is a list of two items: `[Data, Pointer]`.
+- A pointer is the **index of the next node**. A pointer of `-1` means
+  "points to nothing" (the end).
+- `FirstNode` is the index of the first node in the linked list (`-1` = empty).
+- `FirstEmpty` is the index of the first **free** node (`-1` = full).
 - Functions **return** their answer — do not print.
-- Every function that changes the queue needs:
-  `global Queue, HeadPointer, TailPointer, NumberItems`
 
-**How a circular queue works**
+**The example linked list**
 
-When a pointer goes past the **last** index (4), it **wraps around** to `0`.
-So the free places at the front of the array can be used again.
+Exercises 2–5 are tested on this list (the same list as in the guide):
 
-    After Enqueue 10, 20, 30, 40, 50 and Dequeue() twice:
-      Index:   0    1    2    3    4
-      Queue:  10   20   30   40   50
-                         ↑         ↑
-                       Head      Tail        NumberItems = 3
+    Index   Data   Pointer
+      0      10       1
+      1      20       2
+      2      30      -1
+      3       5       0      ← FirstNode = 3
+      4      -1       5      ← FirstEmpty = 4
+      5      -1      -1
 
-    After Enqueue(60)  →  TailPointer was 4, so it wraps to 0:
-      Queue:  60   20   30   40   50
-               ↑         ↑
-             Tail      Head                  NumberItems = 4
+    Linked list:  3 → 0 → 1 → 2        5, 10, 20, 30
+    Free list:    4 → 5
 
-    The queue (front to back) is now:  30  40  50  60
-
-- Head and Tail can be in **any** order, so we cannot use them to check for
-  full or empty. Use `NumberItems` instead.
-- **Empty** when `NumberItems == 0`. **Full** when `NumberItems == 5`.
+`5` is at index 3, but it is the **first** item. The pointers give the order,
+not the index.
 
 ---
 
@@ -44,32 +37,29 @@ So the free places at the front of the array can be used again.
 
 **Problem:**
 
-Set up an **empty** circular queue.
+Set up an **empty** linked list with **6** nodes.
 
-- `Queue` → a global array of 5 elements, all `-1`
-- `HeadPointer` → `-1`
-- `TailPointer` → `-1`
-- `NumberItems` → `0`
+- `LinkedList` → a global 2D array of 6 nodes. Every node starts with data `-1`.
+  Each node points to the **next** node, and the last node points to `-1`.
+- `FirstNode` → `-1` (the linked list is empty)
+- `FirstEmpty` → `0` (all nodes are free, starting at node 0)
+
+The array must look like this:
+
+    [[-1, 1], [-1, 2], [-1, 3], [-1, 4], [-1, 5], [-1, -1]]
 
 Then write two functions:
 
 `IsEmpty()`
 
-- Return `True` if the queue has no items, otherwise `False`
+- Return `True` if the linked list has no nodes (`FirstNode` is `-1`), otherwise `False`
 
 `IsFull()`
 
-- Return `True` if the queue has 5 items, otherwise `False`
+- Return `True` if there are no free nodes (`FirstEmpty` is `-1`), otherwise `False`
 
-**Example:**
-
-    Input:                 Output:
-      print(Queue)           [-1, -1, -1, -1, -1]
-      print(IsEmpty())       True
-      print(IsFull())        False
-
-*Hint:* both functions only need `NumberItems`. `TailPointer == 4` does **not**
-mean full in a circular queue!
+**Careful:** build the array with a loop and `.append()`. Do **not** write
+`[[-1, -1]] * 6` — that makes 6 copies of the **same** row.
 
 ---
 
@@ -77,33 +67,26 @@ mean full in a circular queue!
 
 **Problem:**
 
-`Enqueue(Data)`
+`Traverse()`
 
-Add `Data` to the **back** of the queue.
+Return a list of the data in the linked list, **in linked-list order**.
+Return `[]` if the list is empty. Do **not** change the linked list.
 
-1. If the queue is full, return `False`
-2. If the queue is empty → set `HeadPointer` and `TailPointer` to `0`
-3. Otherwise → add 1 to `TailPointer`. If it becomes `5`, set it back to `0`
-4. Store `Data` at `Queue[TailPointer]`
-5. Add 1 to `NumberItems` and return `True`
+1. `CurrentPointer = FirstNode`
+2. While `CurrentPointer` is not `-1`:
+    - add `LinkedList[CurrentPointer][0]` to your answer
+    - move on: `CurrentPointer = LinkedList[CurrentPointer][1]`
 
-**Example:**
+**Example (the example list):**
 
     Input:
-      for x in [10, 20, 30, 40, 50]:
-          Enqueue(x)
-      Dequeue()
-      Dequeue()
-      print(Enqueue(60))
-      print(Queue)
-      print(HeadPointer, TailPointer, NumberItems)
+      print(Traverse())
 
     Output:
-      True
-      [60, 20, 30, 40, 50]
-      2 0 4
+      [5, 10, 20, 30]
 
-(This example also uses `Dequeue()` from Exercise 3.)
+*Hint:* if you got `[10, 20, 30, 5]` you read the array from top to bottom.
+Follow the **pointers** instead.
 
 ---
 
@@ -111,32 +94,26 @@ Add `Data` to the **back** of the queue.
 
 **Problem:**
 
-`Dequeue()`
+Write two functions. Both follow the pointers, just like `Traverse()`.
 
-Remove the item at the **front** of the queue and return it.
+`Search(Data)`
 
-1. If the queue is empty, return `-1`
-2. Save the item at `Queue[HeadPointer]` — **before** you move the pointer!
-3. Add 1 to `HeadPointer`. If it becomes `5`, set it back to `0`
-4. Take 1 from `NumberItems`
-5. If the queue is now empty, set `HeadPointer` and `TailPointer` back to `-1`
-6. Return the saved item
+- Return the **index** of the node that holds `Data`
+- Return `-1` if `Data` is not in the linked list
 
-**Example:**
+`CountNodes()`
 
-    Input:
-      Enqueue(10)
-      Enqueue(20)
-      print(Dequeue())
-      print(Dequeue())
-      print(Dequeue())
-      print(HeadPointer, TailPointer, NumberItems)
+- Return how many nodes are in the linked list
 
-    Output:
-      10
-      20
-      -1
-      -1 -1 0
+**Example (the example list):**
+
+    Input:                 Output:
+      Search(10)             0
+      Search(5)              3
+      Search(99)             -1
+      CountNodes()           4
+
+`Search` returns the **index** (where the node is), not the data.
 
 ---
 
@@ -144,38 +121,31 @@ Remove the item at the **front** of the queue and return it.
 
 **Problem:**
 
-`Peek()`
+`InsertFront(Data)`
 
-- Return the item at the **front** of the queue **without** removing it
-- Return `-1` if the queue is empty
-- Do **not** change the pointers or `NumberItems`
+Add `Data` as the new **first** node. Return `True`, or `False` if there are
+no free nodes.
 
-`ShowQueue()`
+1. If `FirstEmpty` is `-1`, return `False`
+2. `NewNode = FirstEmpty`
+3. `FirstEmpty = LinkedList[NewNode][1]` — do this **before** step 4!
+4. Store `Data` in the new node, and point it to the old first node:
+   `LinkedList[NewNode][1] = FirstNode`
+5. `FirstNode = NewNode`
 
-- Return a string of the items in the queue, from **front to back**,
-  separated by one space
-- Return `""` if the queue is empty
-
-Start at `HeadPointer` and take `NumberItems` items. Each time the index
-becomes `5`, set it back to `0`.
-
-**Example:**
+**Example (the example list):**
 
     Input:
-      for x in [10, 20, 30, 40, 50]:
-          Enqueue(x)
-      Dequeue()
-      Dequeue()
-      Enqueue(60)
-      print(Peek())
-      print(ShowQueue())
+      print(InsertFront(1))
+      print(Traverse())
+      print(FirstNode, FirstEmpty)
 
     Output:
-      30
-      30 40 50 60
+      True
+      [1, 5, 10, 20, 30]
+      4 5
 
-*Hint:* if you got `30 40 50` you went from `HeadPointer` to `TailPointer`. That
-does not work when the queue wraps around — count `NumberItems` items instead.
+Node 4 is now `[1, 3]` — it holds 1 and points to node 3 (the old first node).
 
 ---
 
@@ -183,27 +153,27 @@ does not work when the queue wraps around — count `NumberItems` items instead.
 
 **Problem:**
 
-`Playlist(Songs, Plays)`
+`InsertEnd(Data)`
 
-A music player keeps its songs in your circular queue. When a song is played,
-it goes to the **back** of the queue, so the playlist repeats.
+Add `Data` as the new **last** node. Return `True`, or `False` if there are
+no free nodes.
 
-1. Start with an **empty** queue (`-1`, `-1`, `0`)
-2. `Enqueue()` each song in `Songs`. If the queue is full, the extra songs are ignored
-3. Do this `Plays` times:
-    - `Dequeue()` the next song. If it returns `-1`, there are no songs — stop
-    - add the song to the list of played songs
-    - `Enqueue()` the song again, so it goes to the back
-4. Return the list of played songs
+1. If `FirstEmpty` is `-1`, return `False`
+2. Take the first free node and move `FirstEmpty` on (like Exercise 4)
+3. Store `Data` in the new node and set its pointer to `-1` — it will be last
+4. If the list was **empty** → `FirstNode = NewNode`
+5. Otherwise → follow the pointers to the **last** node (its pointer is `-1`),
+   and point it to the new node
 
-**Example:**
+**Example (the example list):**
 
     Input:
-      print(Playlist(["A", "B", "C"], 5))
-      print(Playlist([], 3))
+      print(InsertEnd(40))
+      print(Traverse())
 
     Output:
-      ['A', 'B', 'C', 'A', 'B']
-      []
+      True
+      [5, 10, 20, 30, 40]
 
----
+Node 4 is now `[40, -1]`, and node 2 (holding 30) changed from `[30, -1]` to `[30, 4]`.
+
