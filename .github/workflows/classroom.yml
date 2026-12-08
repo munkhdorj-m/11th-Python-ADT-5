@@ -1,0 +1,215 @@
+name: Autograding Tests
+
+on:
+  push:
+    paths:
+      - 'assignment.py'
+      - 'test_assignment.py'
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest
+        run: pip install -r requirements.txt
+
+      - name: Ex 1 - Queue set up
+        id: ex1_initial_queue
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 1 - Queue set up
+          command: pytest test_assignment.py::test1_initial_queue
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 1 - IsEmpty
+        id: ex1_is_empty
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 1 - IsEmpty
+          command: pytest test_assignment.py::test1_is_empty
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 1 - IsFull
+        id: ex1_is_full
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 1 - IsFull
+          command: pytest test_assignment.py::test1_is_full
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 2 - Enqueue
+        id: ex2_enqueue
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 2 - Enqueue
+          command: pytest test_assignment.py::test2_enqueue
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 2 - Enqueue wraps around
+        id: ex2_enqueue_wraps
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 2 - Enqueue wraps around
+          command: pytest test_assignment.py::test2_enqueue_wraps
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 2 - Enqueue when full
+        id: ex2_enqueue_when_full
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 2 - Enqueue when full
+          command: pytest test_assignment.py::test2_enqueue_when_full
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 2 - Uses pointers
+        id: ex2_uses_pointers
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 2 - Uses pointers
+          command: pytest test_assignment.py::test2_uses_pointers
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 3 - Dequeue
+        id: ex3_dequeue
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 3 - Dequeue
+          command: pytest test_assignment.py::test3_dequeue
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 3 - Dequeue wraps around
+        id: ex3_dequeue_wraps
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 3 - Dequeue wraps around
+          command: pytest test_assignment.py::test3_dequeue_wraps
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 3 - Last item resets pointers
+        id: ex3_dequeue_last_item_resets
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 3 - Last item resets pointers
+          command: pytest test_assignment.py::test3_dequeue_last_item_resets
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 3 - Dequeue when empty
+        id: ex3_dequeue_when_empty
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 3 - Dequeue when empty
+          command: pytest test_assignment.py::test3_dequeue_when_empty
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 4 - Peek
+        id: ex4_peek
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 4 - Peek
+          command: pytest test_assignment.py::test4_peek
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 4 - ShowQueue
+        id: ex4_show_queue
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 4 - ShowQueue
+          command: pytest test_assignment.py::test4_show_queue
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 4 - ShowQueue wraps around
+        id: ex4_show_queue_wraps
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 4 - ShowQueue wraps around
+          command: pytest test_assignment.py::test4_show_queue_wraps
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 5 - Playlist
+        id: ex5_playlist
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 5 - Playlist
+          command: pytest test_assignment.py::test5_playlist
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 5 - Playlist queue full
+        id: ex5_queue_full
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 5 - Playlist queue full
+          command: pytest test_assignment.py::test5_queue_full
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 5 - Playlist starts empty
+        id: ex5_starts_with_empty_queue
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 5 - Playlist starts empty
+          command: pytest test_assignment.py::test5_starts_with_empty_queue
+          timeout: 2
+          max-score: 1
+
+      - name: Ex 5 - Playlist uses the queue
+        id: ex5_uses_the_queue
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ex 5 - Playlist uses the queue
+          command: pytest test_assignment.py::test5_uses_the_queue
+          timeout: 2
+          max-score: 1
+
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          EX1_INITIAL_QUEUE_RESULTS: "${{ steps.ex1_initial_queue.outputs.result }}"
+          EX1_IS_EMPTY_RESULTS: "${{ steps.ex1_is_empty.outputs.result }}"
+          EX1_IS_FULL_RESULTS: "${{ steps.ex1_is_full.outputs.result }}"
+          EX2_ENQUEUE_RESULTS: "${{ steps.ex2_enqueue.outputs.result }}"
+          EX2_ENQUEUE_WRAPS_RESULTS: "${{ steps.ex2_enqueue_wraps.outputs.result }}"
+          EX2_ENQUEUE_WHEN_FULL_RESULTS: "${{ steps.ex2_enqueue_when_full.outputs.result }}"
+          EX2_USES_POINTERS_RESULTS: "${{ steps.ex2_uses_pointers.outputs.result }}"
+          EX3_DEQUEUE_RESULTS: "${{ steps.ex3_dequeue.outputs.result }}"
+          EX3_DEQUEUE_WRAPS_RESULTS: "${{ steps.ex3_dequeue_wraps.outputs.result }}"
+          EX3_DEQUEUE_LAST_ITEM_RESETS_RESULTS: "${{ steps.ex3_dequeue_last_item_resets.outputs.result }}"
+          EX3_DEQUEUE_WHEN_EMPTY_RESULTS: "${{ steps.ex3_dequeue_when_empty.outputs.result }}"
+          EX4_PEEK_RESULTS: "${{ steps.ex4_peek.outputs.result }}"
+          EX4_SHOW_QUEUE_RESULTS: "${{ steps.ex4_show_queue.outputs.result }}"
+          EX4_SHOW_QUEUE_WRAPS_RESULTS: "${{ steps.ex4_show_queue_wraps.outputs.result }}"
+          EX5_PLAYLIST_RESULTS: "${{ steps.ex5_playlist.outputs.result }}"
+          EX5_QUEUE_FULL_RESULTS: "${{ steps.ex5_queue_full.outputs.result }}"
+          EX5_STARTS_WITH_EMPTY_QUEUE_RESULTS: "${{ steps.ex5_starts_with_empty_queue.outputs.result }}"
+          EX5_USES_THE_QUEUE_RESULTS: "${{ steps.ex5_uses_the_queue.outputs.result }}"
+        with:
+          runners: ex1_initial_queue,ex1_is_empty,ex1_is_full,ex2_enqueue,ex2_enqueue_wraps,ex2_enqueue_when_full,ex2_uses_pointers,ex3_dequeue,ex3_dequeue_wraps,ex3_dequeue_last_item_resets,ex3_dequeue_when_empty,ex4_peek,ex4_show_queue,ex4_show_queue_wraps,ex5_playlist,ex5_queue_full,ex5_starts_with_empty_queue,ex5_uses_the_queue
