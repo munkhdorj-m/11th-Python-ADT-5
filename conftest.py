@@ -3,20 +3,21 @@
 import pytest
 
 HINTS = [
+    ["Timeout",
+     "Your code got stuck in a loop that never ends.\n"
+     "  - Does your loop move on with  CurrentPointer = LinkedList[CurrentPointer][1] ?\n"
+     "  - Does it stop when CurrentPointer is -1?\n"
+     "  - Did a node end up pointing to itself (or back to an earlier node)?"],
+
     ["local variable",
      "Your function changes a global variable without saying so.\n"
      "Add this line at the top of the function:\n"
-     "    global Queue, HeadPointer, TailPointer, NumberItems"],
+     "    global LinkedList, FirstNode, FirstEmpty"],
 
     ["index out of range",
      "You used an index outside the array.\n"
-     "  - Did you fill Queue with 5 elements (all -1) at the start?\n"
-     "  - When a pointer becomes 5, did you set it back to 0?\n"
-     "  - Does Enqueue check for full (NumberItems == 5) first?"],
-
-    ["can only concatenate str",
-     "You tried to join a string and a number with +.\n"
-     "Change the number into a string first, for example:  str(1)"],
+     "  - Did you fill LinkedList with 6 nodes at the start?\n"
+     "  - Check for full (FirstEmpty == -1) BEFORE taking a free node."],
 
     ["'NoneType' object",
      "Something is None (nothing). A function probably forgot to 'return'\n"
